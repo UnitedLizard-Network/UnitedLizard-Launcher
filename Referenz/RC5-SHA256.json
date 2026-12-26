@@ -1,0 +1,11 @@
+{
+  "UnitedLizard-Horizon-1.1-RC5-Auto-x86_64.AppImage": "28d8ac05e7c1542a7d206a462a9922f23116da0f70299cf2671be6fc72403d10",
+  "UnitedLizard-Horizon-1.1-RC5-Setup-Windows-x64.exe": "9cc16204115fdd1d9cb9d6cf612dfd8fa03ec2449df0b7583601eac7d8f8c15e",
+  "UnitedLizard-Horizon-1.1-RC5-macOS-Universal.dmg": "e78067f54ba2b498eeab78db18b5a903153ca7b3a034c0aa4c18e140d9ab4851",
+  "inspect/Launcher.jar": "0671f0aa7bb25e47ebbd0d0324a482bbe5764245582e348f5411e1d6a159ab5b",
+  "squashfs-root/Launcher.jar": "b9b563798cb85f54c496692653524b0c8fc8764b55cd22d85522c92a0b616152",
+  "squashfs-root/horizon/horizon-launcher": "eca6db82c1733896933a2ed1757a95d5408feef3792cd9d7c05ae11720362f6b",
+  "squashfs-root/versions/nightly-2026-12-25-0342a42/horizon-client": "98efe94bf21cb5cc659c033e3ef579164d6fc34d949dbfde3ce2c3121d904adb",
+  "tmp8/win/horizon-client.exe": "b70394865d0bcb919b20006340db052dfecd05752ea64068fda3620193d3731b",
+  "tmp8/win/horizon-launcher.exe": "9400cc95685ac0df9b25c116e7912671f4ac7040b8a5fea58c64805b6d1279ef"
+}

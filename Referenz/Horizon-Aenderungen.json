@@ -1,0 +1,90 @@
+{
+  "crates/horizon-client-input/src/clipboard.rs": {
+    "nachher": "5ef9ef2409eaea814686db9824dab44f1b054284930330d06ce3dd8d24766546",
+    "vorher": "eb1f7912bac6eacaa3f1bb426e0bc065d5cd127c6b3036d2f5478dd9586b458b"
+  },
+  "crates/horizon-client-render/src/gfx.rs": {
+    "nachher": "78a212cab360b70b00002532c17e905acd3b7963f04a75c579da8520ff6d7013",
+    "vorher": "ed0804d9c5f72e5758922fce471c57157a03252fcfbbb160850a0b957d8dd629"
+  },
+  "crates/horizon-client-render/src/hud.rs": {
+    "nachher": "2fa502791fc30fb742a25735141ef136288dc18a9a05c21554cc6f79f0e49f91",
+    "vorher": "8522fd3c68af495952e465cd20a617b2c9a3e048be80bc8f350da092e898116d"
+  },
+  "crates/horizon-client-render/src/level_loading.rs": {
+    "nachher": "36c6f6b1633e99f2c565b83c9ea755cf7aa3f2059f39ebd4f21535d91a35a292",
+    "vorher": "8e47ce237618d63a30e7fdd3337b664eeb32f17006fd0dfc8e9c9bfd6fcbd78d"
+  },
+  "crates/horizon-client-render/src/terrain.wgsl": {
+    "nachher": "2e9a16e4dff6b6dc78fc0c3dce8813dfe0cf5ebd616c50a85f05961743fe9a56",
+    "vorher": "779dbc313c6959a3b464a69a6773f3f6ec716127c7f49803043ced45b922b821"
+  },
+  "crates/horizon-client-render/src/terrain_vis_mesh.wgsl": {
+    "nachher": "610b5c0f456b66ad3a30ce2f0bdb6fd89f8b8f5eb1525285e0ca42a1f9073c2e",
+    "vorher": "2897fcd69e99eebe38168d059204c38777dcd6ec643354fd28f921b1c1debc74"
+  },
+  "crates/horizon-client-render/src/visbuffer.wgsl": {
+    "nachher": "b4e2b12b680116864a148340595560222babff75187deb5eefcc1a30f9c10dd5",
+    "vorher": "001f5fedb39a7c5717e4351cb318daf680763778beb2bc04ae92c8ae76c2e58f"
+  },
+  "crates/horizon-client-render/unitedlizard.rgba": {
+    "nachher": "e1c68343043598ba900ee3e37c8e517573a4b5fd0e6c083321dc924dcc2acf2d",
+    "vorher": null
+  },
+  "crates/horizon-client/src/game.rs": {
+    "nachher": "59bd061c89d8748bddb209e268748929d96328f00ef12545c4b87a8f513c9180",
+    "vorher": "3b3f6d3cbf5213a87299f08e9910521322fdfbc0631d107338ff13fa62f9fc0f"
+  },
+  "crates/horizon-client/src/game/interface/clipboard.rs": {
+    "nachher": "2148c49a4edb030af102f52a39d20539559acc7144fea7928f871a66f0668e49",
+    "vorher": "ab0727e456031659dd98e902ba14e49e991a38a3dd989d88d6ae726508eff2c7"
+  },
+  "crates/horizon-client/src/game/interface/startup_menu.rs": {
+    "nachher": "13739ff8900056937dc0a0198df52cd370ceb142abf4c7c510222f4a8159189c",
+    "vorher": "9659fa0f0e37443d68a98a2315fa3c143ea219b8ff9169e2f2ec6313fc4c979d"
+  },
+  "crates/horizon-client/src/game/native_hooks/loading_overlay_style.rs": {
+    "nachher": "053ddd25c19fc3614bad1a1cab02b198f8f14337fb503db3de4c434c986e7d8f",
+    "vorher": "c9ed49b6f2418cdf58cde80f4dd8a3d3d00a046534bc5abea8c264ca92bd3d81"
+  },
+  "crates/horizon-client/src/game/native_hooks/mod_settings.rs": {
+    "nachher": "06f4c80d0b9350be4526a2c5a6c8917f4363f2a61050d6131a7feb663ee3dd43",
+    "vorher": "1874dee857e8109218cf7b69edf2394453a54ccf97273952962097d389275745"
+  },
+  "crates/horizon-client/src/game/runtime/loading_screen.rs": {
+    "nachher": "05999b35698801fc32a4a4478239a4a6975a27af59a291549d07af0a3c636835",
+    "vorher": "a0a1534d6a9dac0015a3755ca871838a96ce4a8937e61543d0bcc467f928723b"
+  },
+  "crates/horizon-client/src/game/runtime/native_window_icon.rs": {
+    "nachher": "b3726d0cc7b1717e1782c34b606e1a5579261855fb7824369afc7bbc0b6d4bcc",
+    "vorher": "d1427c3a3d0e121a0b43b67a4adfa9376d095b246ad592c743006e610d94a69a"
+  },
+  "crates/horizon-client/src/game/runtime/window_handler.rs": {
+    "nachher": "5fad424658c97841c6592285f0c3aa309ac6a255cc03d77d768b675e9dd99de0",
+    "vorher": "75ec29543a26ae15220f88c5ce5b84293ac7d52ae9c7d0bcf4db80801abdae62"
+  },
+  "crates/horizon-client/src/game/world/native_title_request.rs": {
+    "nachher": "8fd50c1a774f80a0a81a84e1d95a9d0fa3f2ff74682736e788a412a6531e36e1",
+    "vorher": "d7ae62289f0dfc73b362a2332ffddc4e8acba3f907749f2af7a334d3b329e085"
+  },
+  "crates/horizon-client/src/ui_theme.rs": {
+    "nachher": "98fbaa5a201dab0e642ef660f9bf5427b34a595921582f7439f26a2c4a631e61",
+    "vorher": "13730a9f0ca2f8a8c926a977c62e2b7308d9784eb5b153cb1d5cb145c53df748"
+  },
+  "crates/horizon-game/src/main.rs": {
+    "nachher": "bc11d94f8fafa5cc4130a5ef5cb10c4488620152c905e8e8c47b2b8194ce547c",
+    "vorher": "b2c6952f933c361d4f8168bf3fc89f1457261be7ea8477227769204a3d1643d6"
+  },
+  "crates/horizon-game/unitedlizard.png": {
+    "nachher": "49b9799182cd6324a391899868e32938b5a6427e71d9f039d1e71c52eeffdb0b",
+    "vorher": null
+  },
+  "crates/horizon-mod-vocab/src/host/client_input.rs": {
+    "nachher": "5aab4fcaabf98d2e091dc7c66072b02aeeeccee3521ed34c18abcadd1fb0447e",
+    "vorher": "dc982f0e3e7e8a7a1d8135ddc01a4eb32b48ef75a2b851551473f54a72d335a3"
+  },
+  "packaging/icons/horizon.ico": {
+    "nachher": "114746a446fdbe7e52e04063cfce85104d311c455bb0d2da8d107a9260d6ea1d",
+    "vorher": "de139ce1bdb40750f532171118a37b643cbb015e6f5aa51c2c827195da34ef2b"
+  }
+}

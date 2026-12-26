@@ -1,0 +1,566 @@
+--- a/crates/horizon-client/src/game/interface/clipboard.rs
++++ b/crates/horizon-client/src/game/interface/clipboard.rs
+@@ -13,6 +13,34 @@
+         self.user_input.set(was);
+         result
+     }
++    fn take_editor_shortcut(&self, key: KeyCode) -> bool {
++        if (self.editor_shortcut.get() != Some(key) && !self.editor_menu_click.get())
++            || !self.focused || !self.user_input.get()
++            || self.mod_screen() != Some("unitedlizard")
++            || mod_api::content::crash::current_native_mod() != self.mod_screen()
++        {
++            return false;
++        }
++        self.editor_menu_click.set(false);
++        self.editor_shortcut.set(None);
++        true
++    }
++
++    pub(in crate::game) fn editor_paste_text(&self) -> Option<String> {
++        if !self.take_editor_shortcut(KeyCode::KeyV) {
++            return None;
++        }
++        self.clipboard_text().filter(|s| s.len() <= 32768)
++    }
++
++    pub(in crate::game) fn editor_copy_text(&self, text: &str) -> bool {
++        !text.is_empty() && text.len() <= 8192
++            && (self.take_editor_shortcut(KeyCode::KeyC)
++                || self.take_editor_shortcut(KeyCode::KeyX))
++            && self.native_window()
++            && self.clipboard.try_set_text(text)
++    }
++
+     /// The clipboard's text (`KeyboardHandler.getClipboard`), empty when it holds none,
+     /// while the game handles a key, mouse or typed-text event: a mod's key or screen hook
+     /// pasting into its own field. None at any other moment (a tick, a frame, a packet),
+--- a/crates/horizon-client/src/game/native_hooks/mod_settings.rs
++++ b/crates/horizon-client/src/game/native_hooks/mod_settings.rs
+@@ -6,12 +6,79 @@
+ /// setting and its file once, and a write (`set_setting`) forgets the key.
+ static READ: LazyLock<Mutex<HashMap<(PathBuf, String), mod_api::SettingValue>>> =
+     LazyLock::new(Default::default);
++
++// Horizon interpolates both values per frame and already weights thunder by rain.
++// Return just the added amplitude so a zeroed uniform keeps the original motion.
++fn weather_wind_boost(enabled: bool, rain: f32, thunder: f32, percent: [u8; 2]) -> f32 {
++    if !enabled {
++        return 0.0;
++    }
++    let level = |v: f32| if v.is_finite() { v.clamp(0.0, 1.0) } else { 0.0 };
++    let rain = level(rain);
++    let storm = level(thunder).min(rain);
++    // Thunder replaces the corresponding share of rain, even for a smaller storm setting.
++    ((rain - storm) * f32::from(percent[0]) + storm * f32::from(percent[1])) / 100.0
++}
+ 
+ /// The typed reads of the settings a mod registered (`Registrar::register_setting`), for the
+ /// mod whose hook or part is running (`crash::current_native_mod`): a mod reads only its own.
+ // Native mods use these; nothing in Horizon does.
+ #[allow(dead_code)]
+ impl Game<'_> {
++    /// Current atlas ids, paired in the spare lanes of the terrain uniforms.
++    /// No layer is animated when UnitedLizard is absent or disabled.
++    pub(in crate::game) fn plant_wind_layers(&self, rain: f32, thunder: f32) -> [u32; 12] {
++        let owner = "unitedlizard";
++        if !self.on(owner) || self.title.is_some() {
++            return [0; 12];
++        }
++        let dir = self.native_data_dir(owner);
++        let enabled = |key| matches!(read_typed(&dir, owner, key), Some(mod_api::SettingValue::Toggle(true)));
++        // A disabled category keeps its saved strength. Only the frame sees zero.
++        let percent = |key, default: u8, max: u8| -> u8 {
++            match read_typed(&dir, owner, key) {
++                Some(mod_api::SettingValue::Range(v)) if v.is_finite() => v.clamp(0., f64::from(max)).round() as u8,
++                _ => default,
++            }
++        };
++        let strength = |toggle, key, default| {
++            if enabled(toggle) { percent(key, default, 200) } else { 0 }
++        };
++        let levels = [
++            strength("grasswind", "grassstrength", 85),
++            strength("fernwind", "fernstrength", 70),
++            strength("flowerwind", "flowerstrength", 55),
++            strength("leafwind", "leafstrength", 65),
++        ];
++        if levels == [0; 4] {
++            return [0; 12];
++        }
++        let [grass, fern, flowers, leaves] = levels.map(|v| v != 0);
++        let atlas = &self.pack.render.sprite_layers;
++        // Offset by one so that zero always means disabled, even for sprite 0.
++        let id = |on: bool, name: &str| {
++            if !on { return 0; }
++            atlas.get(name).filter(|&&n| n < 0x8000 && Some(&n) != atlas.get("minecraft:missingno"))
++                .map_or(0, |n| n + 1)
++        };
++        [
++            id(grass, "minecraft:block/short_grass") | id(fern, "minecraft:block/fern") << 16,
++            id(grass, "minecraft:block/tall_grass_bottom") | id(fern, "minecraft:block/large_fern_bottom") << 16,
++            id(grass, "minecraft:block/tall_grass_top") | id(fern, "minecraft:block/large_fern_top") << 16,
++            id(flowers, "minecraft:block/poppy") | id(flowers, "minecraft:block/dandelion") << 16,
++            id(leaves, "minecraft:block/oak_leaves") | id(leaves, "minecraft:block/birch_leaves") << 16,
++            id(leaves, "minecraft:block/spruce_leaves") | id(leaves, "minecraft:block/jungle_leaves") << 16,
++            id(leaves, "minecraft:block/acacia_leaves") | id(leaves, "minecraft:block/dark_oak_leaves") << 16,
++            id(leaves, "minecraft:block/mangrove_leaves") | id(leaves, "minecraft:block/cherry_leaves") << 16,
++            id(leaves, "minecraft:block/pale_oak_leaves") | id(leaves, "minecraft:block/azalea_leaves") << 16,
++            id(leaves, "minecraft:block/flowering_azalea_leaves") | id(leaves, "minecraft:block/azalea_leaves_flowers") << 16,
++            u32::from_le_bytes(levels),
++            weather_wind_boost(
++                enabled("weatherwind") && self.can_have_weather(), rain, thunder,
++                [percent("rainboost", 30, 100), percent("stormboost", 65, 100)],
++            ).to_bits(),
++        ]
++    }
+     /// The calling mod's setting `key` as kept in its data folder, or its default.
+     fn own_setting(&self, key: &str) -> Option<mod_api::SettingValue> {
+         let mod_id = mod_api::content::crash::current_native_mod()?;
+@@ -102,6 +169,29 @@
+                 .unwrap();
+         }
+     }
++    #[test]
++    fn wind_follows_interpolated_weather() {
++        let boost = |r, t| weather_wind_boost(true, r, t, [30, 65]);
++        assert_eq!(weather_wind_boost(false, 1., 1., [100, 100]), 0.);
++        assert_eq!(boost(0., 0.), 0.);
++        assert_eq!(boost(0.5, 0.), 0.15);
++        assert_eq!(boost(1., 0.), 0.30);
++        assert_eq!(boost(1., 1.), 0.65);
++        assert_eq!(boost(2., -1.), 0.30);
++        assert_eq!(boost(f32::NAN, f32::INFINITY), 0.);
++    }
++
++    #[test]
++    fn rain_and_storm_percentages_do_not_stack() {
++        for pair in [[100, 0], [0, 100], [75, 15], [20, 85], [0, 0]] {
++            let boost = |r, t| weather_wind_boost(true, r, t, pair);
++            assert_eq!(boost(1., 0.), f32::from(pair[0]) / 100.);
++            assert_eq!(boost(1., 1.), f32::from(pair[1]) / 100.);
++            assert_eq!(boost(1., 0.5), f32::from(pair[0] + pair[1]) / 200.);
++            assert_eq!(boost(0.5, 0.5), f32::from(pair[1]) / 200.);
++        }
++    }
++
+     #[test]
+     fn registered_settings_confine_files_and_cache_successful_writes() {
+         let mods: mod_api::Mods = vec![ModEntry::new("a", Box::new(Settings))].into();
+--- a/crates/horizon-client/src/game/runtime/window_handler.rs
++++ b/crates/horizon-client/src/game/runtime/window_handler.rs
+@@ -404,7 +404,9 @@
+             self.mod_mappings_button(*button, *state == ElementState::Pressed);
+         }
+         let resized = matches!(event, WindowEvent::Resized(_));
+-        self.handle_window_event_inner(event_loop, event);
++        self.dispatch_window_event_inner(
++            event_loop, event, origin == input_trace::InputOrigin::User,
++        );
+         if resized {
+             self.notify_window_resize();
+         }
+--- a/crates/horizon-client/src/game.rs
++++ b/crates/horizon-client/src/game.rs
+@@ -2353,6 +2353,11 @@
+     /// The game is handling a key, mouse or typed-text event, from the window or the
+     /// control socket: the only time a mod reaches the clipboard (`with_user_input`).
+     user_input: std::cell::Cell<bool>,
++    // One operation, only during dispatch of a real window shortcut.
++    editor_shortcut: std::cell::Cell<Option<KeyCode>>,
++    // A real right press arms only the next press. The grant lasts one callback.
++    editor_menu_armed: std::cell::Cell<bool>,
++    editor_menu_click: std::cell::Cell<bool>,
+     /// Select All in the append-only text fields.
+     text_selection: horizon_client::clipboard::AppendSelection,
+     /// The world was saved for the application ending (`save_for_exit`).
+@@ -9524,7 +9529,9 @@
+             self.frame_world_warp(camera)
+                 .and_then(horizon_client::gfx::WorldWarp::installed)
+         };
++        let wind_layers = self.plant_wind_layers(rain, thunder);
+         if let Some(renderer) = self.renderer.as_mut() {
++            renderer.set_plant_wind(wind_layers);
+             renderer.set_world_warp(world_warp);
+         }
+         // A panorama looks from the camera entity's eye, also in a third-person view.
+@@ -10089,13 +10096,30 @@
+     /// shortcut, a special case) never reaches a controller. If a player could want it on one, give
+     /// it a handler both can call and a `gamepad::Route` (screenshot and fullscreen do this). A
+     /// screen's own raw keys, text and mods' key hooks stay raw on purpose.
+-    fn handle_window_event_inner(&mut self, event_loop: &dyn EventLoopCtl, mut event: WindowEvent) {
++    #[allow(dead_code)]
++    fn handle_window_event_inner(&mut self, event_loop: &dyn EventLoopCtl, event: WindowEvent) {
++        self.dispatch_window_event_inner(event_loop, event, false);
++    }
++
++    fn dispatch_window_event_inner(
++        &mut self,
++        event_loop: &dyn EventLoopCtl,
++        mut event: WindowEvent,
++        from_user: bool,
++    ) {
+         let pressed = match &event {
+             WindowEvent::KeyboardInput { event, .. } => {
+                 event.state == ElementState::Pressed && !event.repeat
+             }
+             WindowEvent::MouseInput { state, .. } => *state == ElementState::Pressed,
+             _ => false,
++        };
++        let menu_click = if pressed || matches!(&event, WindowEvent::Focused(false)) {
++            let armed = self.editor_menu_armed.take();
++            armed && from_user && !self.pad.menu.synthetic && self.focused
++                && matches!(&event, WindowEvent::MouseInput { button: MouseButton::Left, .. })
++        } else {
++            false
+         };
+         if pressed && !self.pad.menu.synthetic {
+             self.pad_radial_cancel();
+@@ -10442,7 +10466,7 @@
+         }
+         let mut typed: Option<String> = None;
+         if let WindowEvent::KeyboardInput {
+-            event: key_event, ..
++            event: key_event, is_synthetic, ..
+         } = &mut event
+             && key_event.state == ElementState::Pressed
+             && self.active_editor_overlay().is_none()
+@@ -10455,7 +10479,18 @@
+                 typed = key_event.text.take().map(|text| text.to_string());
+             }
+             let canceled = match key_event.physical_key {
+-                PhysicalKey::Code(key) => self.screen_key_pressed(key, key_event.repeat),
++                PhysicalKey::Code(key) => {
++                    let shortcut = from_user && !*is_synthetic && !key_event.repeat
++                        && matches!(key, KeyCode::KeyC | KeyCode::KeyV | KeyCode::KeyX)
++                        && self.modifiers.control_key()
++                        && !self.modifiers.alt_key() && !self.modifiers.shift_key()
++                        && !self.modifiers.super_key() && self.focused
++                        && self.mod_screen() == Some("unitedlizard");
++                    let previous = self.editor_shortcut.replace(shortcut.then_some(key));
++                    let canceled = self.screen_key_pressed(key, key_event.repeat);
++                    self.editor_shortcut.set(previous);
++                    canceled
++                }
+                 PhysicalKey::Unidentified(_) => false,
+             };
+             if self.screen_hooks_open()
+@@ -10552,12 +10587,17 @@
+                 let (button, modifiers) = (glfw_button(*button), glfw_modifiers(self.modifiers));
+                 let mut canceled = false;
+                 if *state == ElementState::Pressed {
++                    let editor = from_user && !self.pad.menu.synthetic && self.focused
++                        && self.mod_screen() == Some("unitedlizard");
++                    self.editor_menu_armed.set(editor && button == 1);
++                    let previous = self.editor_menu_click.replace(editor && menu_click && button == 0);
+                     self.native_screen_mouse_button_pressed_pre(
+                         &screen,
+                         button,
+                         modifiers,
+                         &mut canceled,
+                     );
++                    self.editor_menu_click.set(previous);
+                 } else {
+                     self.native_screen_mouse_button_released_pre(
+                         &screen,
+@@ -12615,6 +12655,9 @@
+             gamemode_switcher: None,
+             clipboard: Default::default(),
+             user_input: Default::default(),
++            editor_shortcut: Default::default(),
++            editor_menu_armed: Default::default(),
++            editor_menu_click: Default::default(),
+             text_selection: Default::default(),
+             saved_for_exit: false,
+             client_quit: std::cell::Cell::new(ClientQuit::Running),
+--- a/crates/horizon-client-input/src/clipboard.rs
++++ b/crates/horizon-client-input/src/clipboard.rs
+@@ -176,16 +176,28 @@
+         if text.is_empty() {
+             return;
+         }
+-        *self.copied.borrow_mut() = Some(text.to_owned());
++        if !self.try_set_text(text) {
++            // Keep the existing in-game fallback for ordinary copy operations.
++            *self.copied.borrow_mut() = Some(text.to_owned());
++        }
++    }
++
++    /// Report a failed system write so an editor can preserve its selection on cut.
++    pub fn try_set_text(&self, text: &str) -> bool {
++        if text.is_empty() {
++            return false;
++        }
+         #[cfg(not(target_os = "android"))]
+         {
+             let mut system = self.system();
+-            if let Some(board) = system.as_mut()
+-                && board.set_text(text.to_owned()).is_err()
+-            {
++            let Some(board) = system.as_mut() else { return false };
++            if board.set_text(text.to_owned()).is_err() {
+                 *system = None;
+-            }
+-        }
++                return false;
++            }
++        }
++        *self.copied.borrow_mut() = Some(text.to_owned());
++        true
+     }
+ }
+ 
+--- a/crates/horizon-client-render/src/gfx.rs
++++ b/crates/horizon-client-render/src/gfx.rs
+@@ -2084,6 +2084,7 @@
+ }
+ 
+ pub struct Renderer {
++    plant_wind: [u32; 12],
+     /// The last frame's world warp (`Frame::world_warp`), for culls made outside its draw.
+     world_warp: Option<WorldWarp>,
+     msaa: msaa::Msaa,
+@@ -5942,6 +5943,7 @@
+         on_error.0 = None;
+         Ok(Self {
+             world_warp: None,
++            plant_wind: [0; 12],
+             msaa,
+             display: None,
+             reading: display,
+@@ -7587,6 +7589,10 @@
+         let camera_view = Frustum::new(planes).warped(self.world_warp);
+         self.ask_world_views(camera, depth_far, camera_view)
+     }
++    /// Pairs of sprite layers for short plants, lower halves, upper halves, flowers and six leaf pairs.
++    pub fn set_plant_wind(&mut self, layers: [u32; 12]) {
++        self.plant_wind = layers;
++    }
+     /// This frame's world warp (`Frame::world_warp`), set before the culls made outside its
+     /// draw (`camera_frustum`, `camera_frustum_with_jitter`) so they bend each box as the draw
+     /// will; the draw sets it again from its frame.
+@@ -8735,20 +8741,28 @@
+                 frame.look.hurt_texel,
+                 // PvP & HUD's glint colour: entity.wgsl's `tinted_glint`, 0 for vanilla's.
+                 frame.look.glint,
+-                0,
++                self.plant_wind[3],
+             ],
+             emissive_layers: {
+                 let mut layers = [[0; 4]; crate::native_emissive::MAX];
+                 for (to, from) in layers.iter_mut().zip(frame.emissive_layers) {
+                     *to = *from;
+                 }
++                // Emissive pairs use only xy. Use zw for leaf sprites without resizing Globals.
++                for (row, ids) in layers.iter_mut().zip(self.plant_wind[4..10].chunks_exact(2)) {
++                    row[2..].copy_from_slice(ids);
++                }
++                // Four percentage bytes for grass, ferns, flowers and leaves.
++                layers[3][2] = self.plant_wind[10];
++                // Weather boost as f32 bits, separate from the four saved percentages.
++                layers[3][3] = self.plant_wind[11];
+                 layers
+             },
+             emissive_count: [
+                 frame.emissive_layers.len().min(crate::native_emissive::MAX) as u32,
+-                0,
+-                0,
+-                0,
++                self.plant_wind[0],
++                self.plant_wind[1],
++                self.plant_wind[2],
+             ],
+             sunrise_fan: if frame.sky.sunrise_color[3] > 0.001
+                 && !frame.celestial_visibility.hide_sunrise
+--- a/crates/horizon-client-render/src/terrain.wgsl
++++ b/crates/horizon-client-render/src/terrain.wgsl
+@@ -879,9 +879,66 @@
+     if opaque_quad(corner_layer(s.c), origin.w) { return to_wire(left_out()); }
+     return to_wire(corner_vertex(s.c, origin));
+ }
++// Offset the existing cutout geometry before projection. No extra faces,
++// texture changes or light overrides. Each pair holds two layer ids plus one.
++fn plant_matches(pair: u32, id: u32) -> bool {
++    return (pair & 65535u) == id || (pair >> 16u) == id;
++}
++fn wind_strength(channel: u32) -> f32 {
++    let base_strength = f32((globals.emissive_layers[3].z >> (8u * channel)) & 255u) * 0.01;
++    return base_strength * (1.0 + bitcast<f32>(globals.emissive_layers[3].w));
++}
++// Use the same offset for every face sharing a corner, independent of UV,
++// tree species and opacity. The phase repeats over 16-block section boundaries.
++fn leaf_wind(local: vec3<f32>, pos: vec3<f32>, layer: u32) -> vec3<f32> {
++    if dot(pos, pos) >= 4096.0 { return pos; }
++    let id = (layer & 0x7fffu) + 1u;
++    let a = globals.emissive_layers[0].zw;
++    let b = globals.emissive_layers[1].zw;
++    let c = globals.emissive_layers[2].zw;
++    if !(plant_matches(a.x, id) || plant_matches(a.y, id) ||
++         plant_matches(b.x, id) || plant_matches(b.y, id) ||
++         plant_matches(c.x, id) || plant_matches(c.y, id)) { return pos; }
++    let phase = fract(local / 16.0) * 6.2831853;
++    let t = globals.time.x * 6.2831853;
++    let wave = phase.x + phase.z + phase.y;
++    let gust = sin(wave + 195.0 * t) + 0.22 * sin(phase.z - phase.y + 341.0 * t);
++    let fade = 1.0 - smoothstep(36.0, 64.0, length(pos));
++    return pos + (fade * wind_strength(3u)) * vec3(0.019 * gust, 0.0, 0.009 * sin(wave + 163.0 * t));
++}
++fn plant_wind(local: vec3<f32>, pos: vec3<f32>, uv: vec2<f32>, layer: u32) -> vec3<f32> {
++    let ids = globals.emissive_count.yzw;
++    let flowers = globals.colored_count.w;
++    if (ids.x | ids.y | ids.z | flowers) == 0u || dot(pos, pos) > 4096.0 { return pos; }
++    let id = (layer & 0x7fffu) + 1u;
++    let lower = plant_matches(ids.y, id);
++    let upper = plant_matches(ids.z, id);
++    let flower = plant_matches(flowers, id);
++    if !(lower || upper || flower || plant_matches(ids.x, id)) { return pos; }
++    // Both halves of a tall plant meet at the same displacement. UVs run top to bottom.
++    var height = clamp(1.0 - uv.y, 0.0, 1.0);
++    if lower || upper { height = 0.5 * (height + select(0.0, 1.0, upper)); }
++    if height <= 0.0 { return pos; }
++    // Integer cycles per section and day keep phase independent of camera motion and wrap.
++    let phase = dot(local.xz, vec2(0.39269908, 0.78539816));
++    let t = globals.time.x * 6.2831853;
++    let gust = sin(phase + 320.0 * t) + 0.33 * sin(phase * 2.0 + 507.0 * t);
++    let amplitude = select(select(0.045, 0.085, lower || upper), 0.028, flower);
++    // Fern sprite ids occupy the upper half of each grass / fern pair.
++    let fern = any((ids >> vec3(16u)) == vec3(id));
++    let channel = select(select(0u, 1u, fern), 2u, flower);
++    let bend = wind_strength(channel) * amplitude * height * height * (1.0 - smoothstep(36.0, 64.0, length(pos)));
++    return pos + vec3(gust, 0.0, 0.42 * sin(phase + 259.0 * t)) * bend;
++}
++// Shared by the visibility pass and its reconstruction of the same corners.
++fn wind_corner(local: vec3<f32>, origin: vec4<f32>, rest: vec3<u32>, greedy: bool) -> vec3<f32> {
++    let raw = vec2(rest.x & 65535u, rest.x >> 16u);
++    let uv = terrain_uv(select(raw, raw << vec2(10u), greedy), origin.w);
++    return plant_wind(local, leaf_wind(local, local + origin.xyz, rest.y), uv, rest.y);
++}
+ fn terrain_vertex(position: vec3<f32>, uv: vec2<f32>, layer: u32, color: vec4<f32>,
+     light: vec2<u32>, origin: vec3<f32>, w: f32) -> TerrainOut {
+-    let pos = position + origin;
++    let pos = plant_wind(position, leaf_wind(position, position + origin, layer), uv, layer);
+     let clip = fade_depth(globals.view_proj * vec4(world_warp_point(pos), 1.0), w);
+     var emissive_layer = 0xffffffffu;
+     // The pairs are sorted by base layer: stop at the first past this one.
+--- a/crates/horizon-client-render/src/terrain_vis_mesh.wgsl
++++ b/crates/horizon-client-render/src/terrain_vis_mesh.wgsl
+@@ -94,7 +94,8 @@
+                         select(select(along_w, plane, a1), along_u, a0),
+                         select(select(plane, along_u, a1), along_w, a0),
+                     );
+-                    let pos = vec3<f32>(base + offset) * scale + origin.xyz;
++                    let local = vec3<f32>(base + offset) * scale;
++                    let pos = leaf_wind(local, local + origin.xyz, arena_page[slot * 3u + 1u].y);
+                     let clip = fade_depth(globals.view_proj * vec4<f32>(pos, 1.0), origin.w);
+                     vis_opaque_out.vertices[v_out + corner].clip = clip;
+                     clips[corner] = clip;
+@@ -103,7 +104,8 @@
+                 let b = arena_page[slot * 3u + 1u];
+                 for (var k = 0u; k < 4u; k++) {
+                     let ac = full_corner(slot, vec3<u32>(a.x, a.y, b.x), vec3<u32>(b.y, c.x, c.y), k);
+-                    let pos = bitcast<vec3<f32>>(ac.p) + origin.xyz;
++                    let local = bitcast<vec3<f32>>(ac.p);
++                    let pos = wind_corner(local, origin, ac.r, ac.greedy_uv);
+                     let clip = fade_depth(globals.view_proj * vec4<f32>(pos, 1.0), origin.w);
+                     vis_opaque_out.vertices[v_out + k].clip = clip;
+                     clips[k] = clip;
+@@ -115,7 +117,8 @@
+                 if k == 0u {
+                     vis_id = vis_mesh_id_raw(page, s.slot, s.packed);
+                 }
+-                let pos = bitcast<vec3<f32>>(s.c.p) + origin.xyz;
++                let local = bitcast<vec3<f32>>(s.c.p);
++                let pos = wind_corner(local, origin, s.c.r, s.c.greedy_uv);
+                 let clip = fade_depth(globals.view_proj * vec4<f32>(pos, 1.0), origin.w);
+                 vis_opaque_out.vertices[v_out + k].clip = clip;
+                 clips[k] = clip;
+@@ -231,13 +234,13 @@
+                         select(select(plane, along_u, a1), along_w, a0),
+                     );
+                     let position = vec3<f32>(base + offset) * scale;
+-                    let pos = position + origin.xyz;
+                     let us = (sel >> (2u * corner)) & 1u;
+                     let vs = (sel >> (2u * corner + 1u)) & 1u;
+                     let uv = vec2<f32>(vec2<u32>(
+                         select(u0, u1 * u_scale, us != 0u) << 10u,
+                         select(v0, v1 * v_scale, vs != 0u) << 10u,
+                     )) * uv_step;
++                    let pos = plant_wind(position, leaf_wind(position, position + origin.xyz, layer), uv, layer);
+                     var light = c.y;
+                     if corner == 0u {
+                         light = b.y >> 16u;
+@@ -269,7 +272,7 @@
+                     let position = bitcast<vec3<f32>>(ac.p);
+                     let uv = vec2<u32>(ac.r.x & 0xffffu, ac.r.x >> 16u);
+                     let light = vec2<u32>((ac.r.y >> 16u) & 0xffu, ac.r.y >> 24u);
+-                    let pos = position + origin.xyz;
++                    let pos = wind_corner(position, origin, ac.r, ac.greedy_uv);
+                     let block_l = max(f32(light.y), dynamic_block_light(pos));
+                     let clip = fade_depth(globals.view_proj * vec4<f32>(pos, 1.0), origin.w);
+                     vis_cutout_out.vertices[v_out + k] = VisMeshCutoutOut(
+@@ -291,7 +294,7 @@
+                 let position = bitcast<vec3<f32>>(s.c.p);
+                 let uv = vec2<u32>(s.c.r.x & 0xffffu, s.c.r.x >> 16u);
+                 let light = vec2<u32>((s.c.r.y >> 16u) & 0xffu, s.c.r.y >> 24u);
+-                let pos = position + origin.xyz;
++                let pos = wind_corner(position, origin, s.c.r, s.c.greedy_uv);
+                 let block_l = max(f32(light.y), dynamic_block_light(pos));
+                 let clip = fade_depth(globals.view_proj * vec4<f32>(pos, 1.0), origin.w);
+                 vis_cutout_out.vertices[v_out + k] = VisMeshCutoutOut(
+--- a/crates/horizon-client-render/src/visbuffer.wgsl
++++ b/crates/horizon-client-render/src/visbuffer.wgsl
+@@ -84,7 +84,7 @@
+         return out;
+     }
+     let position = bitcast<vec3<f32>>(s.c.p);
+-    out.clip = fade_depth(globals.view_proj * vec4(world_warp_point(position + origin.xyz), 1.0), origin.w);
++    out.clip = fade_depth(globals.view_proj * vec4(world_warp_point(wind_corner(position, origin, s.c.r, s.c.greedy_uv)), 1.0), origin.w);
+     out.id = vis_id(page, s);
+     return out;
+ }
+@@ -118,7 +118,7 @@
+     let raw_uv = vec2(s.c.r.x & 0xffffu, s.c.r.x >> 16u);
+     let uv = select(raw_uv, raw_uv << vec2(10u), s.c.greedy_uv);
+     let light = vec2((s.c.r.y >> 16u) & 0xffu, s.c.r.y >> 24u);
+-    let pos = position + origin.xyz;
++    let pos = wind_corner(position, origin, s.c.r, s.c.greedy_uv);
+     out.clip = fade_depth(globals.view_proj * vec4(world_warp_point(pos), 1.0), origin.w);
+     out.id = vis_id(page, s);
+     out.uv = terrain_uv(uv, origin.w);
+@@ -403,10 +403,14 @@
+         p3 = vec3(q4.z, q4.w, q5.x);
+         r3 = q5.yzw;
+     }
+-    let pos0 = bitcast<vec3<f32>>(p0) + origin.xyz;
+-    let pos1 = bitcast<vec3<f32>>(p1) + origin.xyz;
+-    let pos2 = bitcast<vec3<f32>>(p2) + origin.xyz;
+-    let pos3 = bitcast<vec3<f32>>(p3) + origin.xyz;
++    let local0 = bitcast<vec3<f32>>(p0);
++    let pos0 = wind_corner(local0, origin, r0, greedy_uv);
++    let local1 = bitcast<vec3<f32>>(p1);
++    let pos1 = wind_corner(local1, origin, r1, greedy_uv);
++    let local2 = bitcast<vec3<f32>>(p2);
++    let pos2 = wind_corner(local2, origin, r2, greedy_uv);
++    let local3 = bitcast<vec3<f32>>(p3);
++    let pos3 = wind_corner(local3, origin, r3, greedy_uv);
+     let c0 = (globals.view_proj * vec4(world_warp_point(pos0), 1.0)).xyw;
+     let c1 = (globals.view_proj * vec4(world_warp_point(pos1), 1.0)).xyw;
+     let c2 = (globals.view_proj * vec4(world_warp_point(pos2), 1.0)).xyw;
+--- a/crates/horizon-mod-vocab/src/host/client_input.rs
++++ b/crates/horizon-mod-vocab/src/host/client_input.rs
+@@ -178,6 +178,15 @@
+     #[access(ClientSetup)]
+     fn modifiers(&self) -> ClientModifiers;
+     /// Side: client.
++    /// Consumes a single user-initiated paste into the active UnitedLizard editor.
++    /// Only during Ctrl+V or a context menu click. Maximum 32 KiB.
++    #[access(ClientSetup)]
++    fn editor_paste_text(&self) -> Option<String>;
++    /// Side: client.
++    /// Copies text in the active UnitedLizard editor on Ctrl+C, Ctrl+X or a context menu click.
++    #[access(ClientSetup)]
++    fn editor_copy_text(&self, text: &str) -> bool;
++    /// Side: client.
+     /// The clipboard's text (`KeyboardHandler.getClipboard`), empty when it holds none,
+     /// while a native mod handles a key, mouse or typed-text event. None at any other
+     /// moment (a tick, a frame, a packet), on a server, or from a Wasm mod, which has

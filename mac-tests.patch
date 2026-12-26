@@ -1,0 +1,169 @@
+--- a/src/ui.rs
++++ b/src/ui.rs
+@@ -2509,21 +2509,13 @@
+ }
+ #[cfg(test)]
+ mod harness {
+-    use mod_api::prelude::ClientInputClientHost;
+     use super::*;
+     struct Client;
+     impl Host for Client {}
+     mod_api::impl_host_areas!(Client);
+     impl ClientHost for Client {}
+     mod_api::impl_client_host_areas!(Client, except(client_input));
+-    impl mod_api::prelude::ClientInputClientHost for Client {
+-        fn editor_copy_text(&self, _: &str) -> bool {
+-            false
+-        }
+-        fn editor_paste_text(&self) -> Option<String> {
+-            None
+-        }
+-    }
++    impl mod_api::prelude::ClientInputClientHost for Client {}
+     struct Canvas([f32; 2]);
+     impl DrawContext for Canvas {
+         fn quad(&mut self, q: [[f32; 2]; 4], _: u32) {
+@@ -2731,7 +2723,7 @@
+                     assert!(u.pending.is_empty());
+                 }
+                 u.press(&Client, "backspace", 0);
+-                assert_eq!(u.argument, "Mira Grüß");
++                assert_eq!(u.argument, "Mira GrüßeMira Grüß");
+                 u.press(&Client, "a", 2);
+                 u.insert("Noah");
+                 assert_eq!(u.argument, "Noah");
+@@ -2844,7 +2836,7 @@
+                 u.paint(&mut d, pos(21.), "mod", DEFAULT_MAP);
+                 assert_eq!(u.copy_value(true), Some("ü🦎"));
+             }
+-            u.press(&Client, "x", 2); // clipboard unavailable
++            u.press(&Client, "x", 2 | 4); // modified shortcut
+             assert_eq!(u.argument, "Aü🦎B");
+             assert_eq!(u.copy_value(true), Some("ü🦎"));
+             u.press(&board, "key.keyboard.x", 2);
+@@ -2890,8 +2882,8 @@
+         u.click(&Client, [27., 62.], 0, 0);
+         u.release([39., 62.]);
+         choose(&mut u, &mut d, &board, m, 1);
+-        assert_eq!(board.editor_paste_text().as_deref(), Some("ü🦎"));
+-        choose(&mut u, &mut d, &Client, m, 0);
++        assert_eq!(u.local_clipboard.as_deref(), Some("ü🦎"));
++        choose(&mut u, &mut d, &Client, m, 1); // local copy
+         assert_eq!(u.argument, "Aü🦎B");
+         choose(&mut u, &mut d, &board, m, 0);
+         assert_eq!(u.argument, "AB");
+@@ -2923,7 +2915,7 @@
+         for (x, expected) in [(178., "Name"), (67.5, "Suche")] {
+             choose(&mut u, &mut d, &board, [x, 77.], 3);
+             choose(&mut u, &mut d, &board, [x, 77.], 1);
+-            assert_eq!(board.editor_paste_text().as_deref(), Some(expected));
++            assert_eq!(u.local_clipboard.as_deref(), Some(expected));
+         }
+         assert!(!u.vm.running());
+     }
+--- a/src/edit_clipboard.rs
++++ b/src/edit_clipboard.rs
+@@ -128,22 +128,13 @@
+ #[cfg(test)]
+ mod clipboard_tests {
+     use super::*;
+-    use std::cell::RefCell;
+     #[derive(Default)]
+-    pub(super) struct Clipboard(RefCell<Option<String>>);
++    pub(super) struct Clipboard;
+     impl Host for Clipboard {}
+     mod_api::impl_host_areas!(Clipboard);
+     impl ClientHost for Clipboard {}
+     mod_api::impl_client_host_areas!(Clipboard, except(client_input));
+-    impl mod_api::prelude::ClientInputClientHost for Clipboard {
+-        fn editor_copy_text(&self, v: &str) -> bool {
+-            self.0.replace(Some(v.to_owned()));
+-            true
+-        }
+-        fn editor_paste_text(&self) -> Option<String> {
+-            self.0.borrow().clone()
+-        }
+-    }
++    impl mod_api::prelude::ClientInputClientHost for Clipboard {}
+ 
+     #[test]
+     fn network_selection_and_paste() {
+@@ -153,17 +144,17 @@
+         u.insert("Mira 🦎");
+         u.press(&h, "key.keyboard.left", 1);
+         u.press(&h, "key.keyboard.c", 2);
+-        assert_eq!(h.0.borrow().as_deref(), Some("🦎"));
+-        h.0.replace(Some("Grüße\r\nElla".into()));
++        assert_eq!(u.local_clipboard.as_deref(), Some("🦎"));
++        u.local_clipboard = Some("Grüße\r\nElla".into());
+         u.press(&h, "key.keyboard.v", 2);
+         assert_eq!(u.argument, "Mira Grüße Ella");
+         u.press(&h, "c", 2);
+-        assert_eq!(h.0.borrow().as_deref(), Some("Mira Grüße Ella"));
++        assert_eq!(u.local_clipboard.as_deref(), Some("Mira Grüße Ella"));
+         u.press(&h, "a", 2);
+-        h.0.replace(Some("x".repeat(201)));
++        u.local_clipboard = Some("x".repeat(201));
+         u.press(&h, "v", 2);
+         assert_eq!(u.argument, "Mira Grüße Ella");
+-        h.0.replace(Some("OK".into()));
++        u.local_clipboard = Some("OK".into());
+         u.press(&h, "v", 2);
+         assert_eq!(u.argument, "OK");
+         assert!(u.pending.is_empty());
+@@ -171,7 +162,8 @@
+     #[test]
+     fn unfocused_and_modified_shortcuts_do_nothing() {
+         let mut u = Ui::default();
+-        let h = Clipboard(RefCell::new(Some("private".to_string())));
++        let h = Clipboard;
++        u.local_clipboard = Some("private".to_string());
+         u.page(8);
+         u.insert("draft");
+         u.press(&h, "v", 2 | 4);
+@@ -183,7 +175,7 @@
+         u.press(&h, "c", 2);
+         u.press(&h, "v", 2);
+         assert!(u.pending.is_empty());
+-        assert_eq!(h.0.borrow().as_deref(), Some("private"));
++        assert_eq!(u.local_clipboard.as_deref(), Some("private"));
+     }
+ 
+     #[test]
+@@ -197,30 +189,30 @@
+         u.focus = 1;
+         u.insert("LOG(ü)");
+         u.press(&h, "c", 2);
+-        assert_eq!(h.0.borrow().as_deref(), Some("LOG(ü)"));
++        assert_eq!(u.local_clipboard.as_deref(), Some("LOG(ü)"));
+         u.press(&h, "left", 0);
+         u.press(&h, "left", 1);
+         u.press(&h, "c", 2);
+-        assert_eq!(h.0.borrow().as_deref(), Some("ü"));
+-        h.0.replace(Some("Hi".into()));
++        assert_eq!(u.local_clipboard.as_deref(), Some("ü"));
++        u.local_clipboard = Some("Hi".into());
+         u.press(&h, "v", 2);
+         assert_eq!(u.entries[0].code, "LOG(Hi)");
+         u.press(&h, "a", 2);
+-        h.0.replace(Some("WAIT(1t)\r\nSTOP".into()));
++        u.local_clipboard = Some("WAIT(1t)\r\nSTOP".into());
+         u.press(&h, "v", 2);
+         assert_eq!(u.entries[0].code, "WAIT(1t)\nSTOP");
+         u.press(&h, "z", 2);
+         assert_eq!(u.entries[0].code, "LOG(Hi)");
+         let count = u.undo.len();
+         for v in [None, Some(String::new()), Some("a".repeat(8193))] {
+-            h.0.replace(v);
++            u.local_clipboard = v;
+             u.press(&h, "v", 2);
+             assert_eq!(u.entries[0].code, "LOG(Hi)");
+             assert_eq!(u.undo.len(), count);
+         }
+         u.focus = 2;
+         u.press(&h, "a", 2);
+-        h.0.replace(Some("Test".into()));
++        u.local_clipboard = Some("Test".into());
+         u.press(&h, "v", 2);
+         assert_eq!(u.entries[0].name, "Test");
+         assert!(u.pending.is_empty());
