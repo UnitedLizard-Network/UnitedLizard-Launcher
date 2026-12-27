@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "game": "minecraft",
+  "versionId": "0.1.0",
+  "name": "UnitedLizard-B-Qualitaet",
+  "files": [],
+  "dependencies": {
+    "minecraft": "26.4.1"
+  }
+}

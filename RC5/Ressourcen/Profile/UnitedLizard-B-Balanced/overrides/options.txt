@@ -1,0 +1,5 @@
+lang:de_de
+renderDistance:12
+simulationDistance:8
+particles:1
+resourcePacks:["vanilla","file/VanillaTweaks_r662187_MC26.4.x.zip","file/UnitedLizard-UI.zip"]
