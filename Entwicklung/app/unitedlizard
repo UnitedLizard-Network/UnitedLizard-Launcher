@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+umask 077
+cd "$(dirname "$(readlink -f "$0")")"
+data="$HOME/.local/share/unitedlizard-horizon"
+mkdir -p "$data"
+log="$data/start.log"
+if [ -f "$log" ] && [ "$(wc -c <"$log")" -gt 262144 ]; then mv -f "$log" "$log.old"; fi
+printf '\n%s UnitedLizard Launcher 1.1 RC5 | Sitzung %s\n' "$(date -Is)" "${XDG_SESSION_TYPE:-unbekannt}" >> "$log"
+# Use the software pipeline for Swing only. The game has its own graphics backend.
+if [ "${XDG_SESSION_TYPE:-}" = wayland ] || [ "${1:-}" = "--safe" ]; then
+ set -- -Dsun.java2d.xrender=false -Dsun.java2d.opengl=false -Dsun.java2d.pmoffscreen=false -Dul.safe=true -jar "$PWD/Launcher.jar"
+else
+ set -- -jar "$PWD/Launcher.jar" "$@"
+fi
+if ./runtime/bin/java "-Duser.home=$HOME" "$@" >>"$log" 2>&1; then exit 0; else status=$?; fi
+printf 'Java beendet mit Status %s\n' "$status" >>"$log"
+msg="UnitedLizard konnte nicht starten (Status $status). Protokoll: $log"
+echo "$msg" >&2
+if command -v kdialog >/dev/null; then kdialog --error "$msg" || :
+elif command -v zenity >/dev/null; then zenity --error --text="$msg" || :
+fi
+exit "$status"

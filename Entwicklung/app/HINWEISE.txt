@@ -1,0 +1,51 @@
+UnitedLizard Horizon 1.1 RC5 | Minecraft Java Edition 26.4.1
+Kein offizielles Minecraft-Produkt. Weder von Mojang noch von Microsoft genehmigt oder mit ihnen verbunden.
+Interne Arbeitsfassung. Keine öffentliche Freigabe.
+Internet und ein Microsoft-Konto mit Minecraft Java Edition sind erforderlich.
+„Spielen“ öffnet beim ersten Start die Microsoft-Anmeldung. Nur den Code
+eingeben, der gerade im eigenen Launcher angezeigt wird. Die Ressourcen
+werden lokal gesucht oder für das angemeldete Konto von Mojang geladen.
+Kein Upload von Dateien erforderlich. Minecraft-EULA https://www.minecraft.net/eula
+
+Das Setup enthält den unveränderten Horizon Launcher 0.2.131 sowie den
+angepassten Spielclient auf Basis von nightly-2026-12-25-0342a42. LGPLv3 oder später, teils MIT.
+Siehe LGPL.txt, GPL.txt, MIT.txt und die Lizenzen im Versionsverzeichnis.
+https://github.com/horizon-rust/horizon/tree/launcher%400.2.131
+https://github.com/horizon-rust/horizon/commit/0342a42bd8279d6d5ba4b06ef6f3271b797f5667
+Quellpaket für RC5 einschließlich Horizon und Temurin – UnitedLizard-RC5-Quellcode.zip. Die öffentliche Bereitstellung steht aus.
+Eclipse Temurin 25.0.5.1+2, Adoptium. GPLv2 mit Classpath Exception.
+Lizenzen in runtime/legal. Quellcode und Build-Dateien
+https://github.com/adoptium/temurin25-binaries/releases/tag/jdk-25.0.5.1%2B2
+https://github.com/adoptium/jdk25u
+https://github.com/adoptium/temurin-build
+FlatLaf 3.6.1 und Gson 2.15.0 unter Apache 2.0, siehe apache.txt.
+Lucide Icons unter ISC und MIT, siehe lucide.txt.
+Horizon-Mods Zoom, FPS Overlay, Coordinates HUD, Keystrokes unter MIT.
+Die Lizenztexte liegen jeweils in der .hmod-Datei. Diese vier nicht signierten
+WebAssembly-Module können unter Mods verwaltet werden.
+Weitere Erweiterungen können eigene Voraussetzungen haben.
+Credits:
+Vanilla Tweaks: https://vanillatweaks.net/
+UnitedLizard Night enthält eine eigene Benutzeroberfläche mit ausgewählten Vanilla Tweaks. Nur kostenlos und ohne Bezahlschranke zugänglich machen.
+https://vanillatweaks.net/terms/
+
+Linux: Anwendung unter ~/.local/opt/unitedlizard-horizon,
+Daten unter ~/.local/share/unitedlizard-horizon. Zum Entfernen den
+Anwendungsordner und den Eintrag unitedlizard-horizon.desktop unter
+$XDG_DATA_HOME/applications (Standard ~/.local/share/applications) entfernen.
+Windows: Deinstallation in den Windows-Einstellungen.
+Spieldaten bleiben separat erhalten, unter Windows in
+%LOCALAPPDATA%\UnitedLizardHorizon. Vor einer Löschung Welten sichern.
+
+Version 1.1 RC5 enthält die gemeinsame UnitedLizard-Mod als fünftes Paket.
+Die Bedienung und Grenzen stehen in Spielhilfe.txt. Der Client ist eine
+Testversion. Für Netzwerkfunktionen ist das Originalplugin auf Paper nötig.
+Der Launcher aktualisiert unitedlizard.hmod beim Einrichten des Profils.
+Abweichende eigene Builds werden als .bak im Profilordner aufbewahrt.
+
+UnitedLizard Night 1.1 RC5
+Der Spielclient basiert auf Horizon 0342a42 und wurde für UnitedLizard angepasst (26.12.2026). Fenster, Icon und Startanimation sind im Client eingebettet. Die Wayland-ID lautet unitedlizard-horizon. „Jetzt Spielen“ verbindet über den normalen Anmeldeweg mit UnitedLizard.net. Der Zugriff gilt nur für die aktive Mod unitedlizard im Hauptmenü und diese feste Adresse. „Mehrspieler“ zeigt zunächst nur UnitedLizard.
+
+Grafikpakete werden von den Projektseiten über das Modrinth-CDN bezogen. Es gelten die jeweiligen Bedingungen der Autoren.
+https://modrinth.com/shader/complementary-reimagined
+https://modrinth.com/resourcepack/fresh-animations

@@ -1,0 +1,247 @@
+UnitedLizard Night 1.1 RC5
+
+NEU IN RC5
+Complementary Reimagined r5.10.1 erhält pro Profil einmalig mattere Oberflächen. Gegen das Glitzern der Blätter wird die Reflexion fester Blöcke ausgeschaltet und die Nachschärfung auf maximal 2 gesetzt. Wasser und Wind behalten ihre Einstellungen. Die bisherigen Shaderoptionen werden als .bak im Instanzordner gesichert. Änderungen in den Shaderoptionen bleiben danach erhalten.
+LizardKeys unterstützt ISO DE und ANSI US in fünf Größen. Wähle 100 %, TKL, 75 %, 65 % oder 60 %. Halte den Mauszeiger über eine Taste, um ihre Belegung zu sehen. Rot markiert Konflikte, Mint zeigt gedrückte Tasten.
+Über „Maus“ erreichst du fünf Maustasten und beide Scrollrichtungen. Klicke auf eine freie Taste oder ziehe das Makro auf sein neues Ziel. Bestätige mit „Speichern“. Ohne blockierte Standardaktion bleibt die Hotbar beim Scrollen aktiv.
+Die 3D-Flügel und weitere Cosmetics folgen der Körperhaltung, auch beim Elytra-Flug.
+
+WEITERE FUNKTIONEN
+Acht Pixel-Flügelpaare, Sternenkrone, Piratenhut und animiertes Gecko-Wappen auf dem United-Cape.
+Netzwerk und Makroeditor mit Mausauswahl, Mehrfachklick und Kontextmenü.
+LizardFoliage ohne helle Dreiecke, getrennte Windregler und Wettereffekte.
+Die native Pflanzenbewegung und die Systemzwischenablage benötigen den angepassten Linux- oder Windows-Client.
+
+COSMETICS
+Öffne „Skin & Cosmetics“ im Hauptmenü. Die Pfeile wechseln die Kategorie. Über „Alle Kategorien“ erreichst du alle sieben Bereiche. Der grüne Streifen markiert getragene Teile. Beim Anlegen des United-Capes dreht sich die Figur automatisch zur Rückansicht, damit du das Gecko-Wappen siehst. Ziehe die Figur in der Mitte, um sie zu drehen.
+
+43 Cosmetics
+Neun Schultertiere, acht Flügelpaare, neun Kopfteile, fünf Rückenteile, fünf Partikeleffekte, drei Bewegungseffekte und vier Begleiter. Flügel und Rückenteile teilen sich einen Platz. Der Gecko kann neben einem Begleiter getragen werden.
+
+Die Geckos blinzeln, schauen sich um, gähnen, schlafen und strecken die Zunge heraus. „Animation“ hält die Vorschau an. Größe und Schulterseite beziehen sich auf das Schultertier. Die Akzentfarbe wirkt je nach Modell auf unterschiedliche Details.
+
+OUTFITS
+Wähle Alltag, PvP oder Event und drücke „Outfit speichern“. Ein zweiter Klick bestätigt das Überschreiben. Um einen Look anzulegen, wähle den Platz, klicke auf „Laden“ und danach „Übernehmen“. „Zurücksetzen“ holt das getragene Outfit zurück. „Alles aus“ entfernt die Vorschauauswahl. Vorhandene Outfits bleiben erhalten.
+
+Die drei Plätze gehören zur jeweiligen Launcher-Instanz. Die Vorschau nutzt deinen Skin. Ohne verfügbare Textur erscheint ein Ersatzmodell. F5 zeigt dein Outfit. Mit Bridge 3.6 und RC5 sehen andere Nutzer des Packs nach „Übernehmen“ deine Auswahl. Entwürfe und Speicherplätze bleiben lokal.
+
+GRAFIK
+Optionen → Grafik öffnet die Horizon-Grafikeinstellungen, Shaderpacks und Ressourcenpakete über eigene Schaltflächen. Fresh Animations wird beim Einrichten aktiviert. Complementary Reimagined steht zur Auswahl und bleibt in neuen Profilen ausgeschaltet. Beide Pakete werden bei bestehender Internetverbindung direkt von Modrinth geladen.
+
+
+Mehrspieler zeigt standardmäßig nur UnitedLizard.net. Unter „Eigene Server“ erreichst du deine gespeicherten Einträge.
+
+FPS, Koordinaten und Tasten sind in neuen Profilen ausgeblendet. Wenn im alten Profil alle drei aktiviert waren, werden sie einmalig deaktiviert. Im Launcher unter „Mods“ kannst du sie wieder einschalten. Für frei platzierbare Anzeigen nutze stattdessen den HUD-Editor.
+
+1.1.1   LizardWheel
+Maustaste 4 halten oder antippen. Tab wechselt das Rad. Rechtsklick öffnet die Belegung. Ziehe eine Aktion von rechts auf ein Feld oder wähle erst das Feld und dann die Aktion.
+
+1.1.2   Einstellungen
+Suche, Sterne für Favoriten und Vorschau. Die Lastanzeige schätzt die Kosten der Sichtweite.
+
+1.1.3   HUD-Editor
+Zwölf Elemente, Raster, Einrasten, Position, Größe, Farbe und Deckkraft. Die Vorschau im Editor verwendet Beispielwerte. Profile speichern getrennte Layouts.
+
+1.1.4   Makroeditor
+Bausteine und Code teilen dasselbe Skript. Im Bausteinmodus simulieren „Schritt“ und „Testlauf“ den Ablauf. Im Codefenster führen „Schritt“ und „Start“ echte Aktionen aus. F9 stoppt laufende Makros.
+
+1.1.5   Netzwerk
+Freunde, Gruppen und Serverziele mit der optionalen UnitedLizardBridge 3.5.0. Der Betreiber legt die Ziele fest.
+
+1.1.6   Menü und Verbindung
+Beim Beitritt erscheint ein Hinweis. Nach Abbruch führt „Zu UnitedLizard.net“ zum Heimatserver. Netzwerkhinweise blenden sich nach vier Sekunden aus.
+
+Classic Night · Das neue Pausenmenü
+Esc öffnet die linke Seitenleiste. Die Spielwelt bleibt dahinter sichtbar.
+„Weitere …“ führt direkt zum Makroeditor, zu Bauwerkzeugen und Freunden.
+„Optionen“ enthält Bild & Bewegung, HUD, Tasten und das Standardmenü.
+F8 wechselt zwischen Classic Night und dem Standardmenü von Horizon.
+Esc geht in der Seitenleiste eine Ebene zurück. Im Spielmenü setzt Esc das Spiel fort.
+Beim Öffnen eines Modfensters läuft die Welt weiter. Schließe es mit Esc, um zum Menü zurückzukehren.
+In der eigenen Welt erscheint „Speichern und beenden“, auf Servern „Verbindung trennen“.
+UnitedLizard Night 1.1 RC5
+
+0.7   Startdiagnose und weniger Dateizugriffe
+Unveränderte Modpakete bleiben liegen. Unter Einstellungen findest du das Startprotokoll und die Dateiprüfung.
+
+0.8   LizardMods
+Strg+Z und Strg+Y bearbeiten Makrocode. Im Schrittmodus siehst du Variablen. Für jedes Feld im Radialmenü gibt es zwölf Symbole. Das HUD lässt sich im Raster platzieren.
+
+0.9   Night
+Esc öffnet das Spielmenü. Mit F8 kommst du dort zum Standardmenü. Im Dashboard findest du Bauvorschau und Bild & Bewegung.
+
+0.10   Launcher
+Status abrufen fragt UnitedLizard.net ab. Einstellungen und Makros werden im aktiven Profil automatisch gesichert. Diese lokale Ausgabe benötigt keinen Update-Server.
+
+1.1 RC5   Testausgabe
+Bitte zuerst mit einem Testprofil ausprobieren. Für die Netzwerkfunktionen ist das passende Paper-Plugin erforderlich.
+Das Dashboard hat einen Kategorienfilter, eine Suche und zwei Seiten.
+Blättern mit dem Mausrad oder den Pfeilen. Die Taste > neben den
+Skriptbausteinen öffnet die zweite Werkzeugleiste.
+Öffne in der Welt mit F8 das Dashboard oder verwende /ul menu.
+Weitere Einstiegspunkte sind /ul editor, /ul build und /ul social.
+F9 stoppt auch laufende Makros. Esc geht zurück.
+Im Hauptmenü öffnet LizardWheel direkt den Belegungseditor.
+„Jetzt Spielen“ verbindet direkt mit UnitedLizard.net.
+„Mehrspieler“ zeigt UnitedLizard. „Eigene Server“ öffnet die bisherige Liste.
+
+LIZARDKEYS
+1. Unter Makros einen der zwölf Plätze wählen. Name und Code anklicken.
+2. LOG(%X% %Y% %Z%) eingeben oder den LOG-Baustein anklicken.
+3. Über Taste wählen eine Taste drücken oder im Tastaturreiter ein
+   freies Feld anklicken. Ein belegtes Feld öffnet die Auswahl.
+   Ziehen verschiebt eine Makrobelegung. Konflikte vor dem Speichern prüfen.
+4. Prüfen, Speichern (Strg+S), danach das Menü schließen und Taste drücken.
+   Die automatische Ausführung nutzt nur die gespeicherten Fassungen.
+   F8 und F9 frei lassen. Bis zu fünf manuell wählbare Profile pro Instanz.
+   F9 gibt vom Skript gehaltene Tasten frei. Die klassischen /ul-Slots
+   sind separat, J ist dort bereits belegt.
+5. Tab ergänzt einen Befehlsanfang. Pfeiltasten, Pos1, Ende, Entf und
+   Rücktaste bearbeiten den Text. Import und Export verwenden makro.txt
+   im Mod-Datenordner. Export überschreibt diese eine Austauschdatei.
+   Ziehe mit der linken Maustaste über den Text. Umschalt+Klick erweitert die Auswahl.
+   Doppelklick markiert ein Wort, Dreifachklick die ganze Zeile ohne Zeilenumbruch.
+   Rechtsklick öffnet das Kontextmenü mit Ausschneiden, Kopieren, Einfügen
+   und Alles markieren. Esc oder ein Klick außerhalb schließt das Menü.
+   Ohne Markierung kopiert „Kopieren“ den gesamten Feldinhalt.
+   Strg+X schneidet nur markierten Text aus. Bei einem Fehler bleibt er erhalten.
+   Strg+C kopiert die Auswahl oder den gesamten Feldinhalt.
+   Strg+V fügt Text an der Schreibmarke ein oder ersetzt die Auswahl.
+   Strg+A markiert alles, Umschalt+Pfeiltasten markieren einzelne Zeichen.
+   Das gilt auch im Netzwerkmenü. Dort werden Zeilenumbrüche zu Leerzeichen.
+   Im Makrocode bleiben Zeilenumbrüche erhalten. Strg+Z macht den Vorgang rückgängig.
+   Durch Einfügen allein wird keine Nachricht gesendet und kein Makro ausgeführt.
+
+Beispiel
+SET(limit,10)
+IF(%HEALTH%<%limit%)
+  NOTIFY(Wenig Leben!)
+ELSE
+  LOG(Alles in Ordnung)
+ENDIF
+DO(2)
+  WAIT(500ms)
+  LOG(%PLAYER% %SLOT%)
+LOOP
+
+LOG und NOTIFY zeigen Text, CHAT und ECHO senden ihn direkt an den Server.
+Auch einfacher Text und Befehle mit / werden gesendet. Prüfen kontrolliert
+die Syntax. Start und Schritt führen echte Aktionen aus. Keine fremden
+Skripte ungeprüft starten. Keine Passwörter eintragen. Serverregeln beachten.
+WAIT akzeptiert Sekunden, ms oder t. SLOT(1) bis SLOT(9).
+KEY, KEYDOWN, KEYUP mit forward, back, left, right, jump, sneak, sprint,
+attack oder use. STOP beendet ein Skript. DO() ohne Zahl läuft bis zum Stopp.
+Variablen PLAYER, NAME, X, Y, Z, HEALTH, HUNGER, SLOT und SERVER
+(Verbindungstyp). Maximal 8192 UTF-8-Bytes und ein laufendes Editorskript.
+Ereignisse sind Taste, Weltstart, unter 10 Leben und manuell. Bei mehreren
+passenden Belegungen startet der erste belegte Platz.
+
+BAUEN UND DARSTELLUNG
+LizardBuild öffnet 24 WorldEdit-Vorlagen. Punkt A und B mit K markieren,
+dann //pos1 und //pos2 einzeln im Chat bestätigen. Für //set oder //replace
+zuerst Argumente eintragen. WorldEdit und Rechte auf dem Server erforderlich.
+Spiegel X oder Z bei anvisiertem Block wählen. Auto separat einschalten.
+Nach einer Platzierung an einem zuvor freien Feld versucht die Mod einen
+zweiten Rechtsklick am gespiegelten Stützblock in Reichweite. Nur einfache
+Vollblöcke nutzen. Keine Behälter oder interaktiven Stützen verwenden.
+Das Ergebnis hängt von Vorrat, Ausrichtung, Platzierregeln und Server ab.
+Aus beendet die Automatik. Wireframe zeigt lokale Blockkanten am Fadenkreuz.
+Cosmetics sind in F5 sichtbar. Die Galerie hält zwölf Vorschauen neuer
+Screenshots je Instanz. Originalbilder liegen im Screenshotordner.
+
+NETZWERK UND SPIELE
+Für Freunde, Gruppen und Online-Tic-Tac-Toe muss auf dem Server
+UnitedLizardBridge 3.5 für Paper 26.4 laufen. Beide Spieler öffnen Freunde.
+Namen eingeben, Freund + wählen und auf der Gegenseite ebenso bestätigen.
+Einladen und Beitreten bilden die Gruppe. Teamchat nutzt das Textfeld.
+Nachricht erwartet Spielername und Text. Tic-Tac-Toe über Einladen und
+Annehmen mit dem Namen des Freundes starten. Lokal neu startet zu zweit
+am gleichen Gerät. Paare finden funktioniert ohne Server.
+Die Bridge ist im Quellpaket unter port/paper enthalten.
+Der Client installiert kein Plugin auf einem entfernten Server.
+
+WEITERE FUNKTIONEN
+Die Einstellungen findest du im Spiel unter Optionen → Mods → UnitedLizard.
+Zum Einstieg /ul in den Chat eingeben. Alle Befehle mit /ul sind lokal,
+solange das UnitedLizard-Modul aktiviert und geladen ist.
+
+LizardWheel
+Maustaste 4 halten, mit der Maus auf ein Feld zeigen und loslassen.
+Kurzes Antippen öffnet die Auswahl auch ohne Halten. Linksklick oder
+Ziffer 1 bis 8 führt die Aktion aus. Das Mausrad oder die Pfeiltasten
+wechseln das Feld. Enter bestätigt, Esc schließt das Rad.
+Rechtsklick auf ein Feld öffnet seine Belegung. Alternativ im Hauptmenü
+LizardWheel auswählen oder im Spiel /ul wheel eingeben.
+Links ein Feld wählen, rechts eine Aktion und ein Symbol anklicken.
+Die Belegung wird direkt gespeichert. Die Schaltfläche oben rechts
+ändert die Öffnungstaste. Esc bricht die Tastenauswahl ab.
+/ul rad listet alle 16 Aktionen auf. /ul rad 4 9 legt Foto auf Platz 4.
+Die acht Plätze werden für das Profil gespeichert.
+
+LizardBuild
+K wählt nacheinander Punkt A und B am anvisierten Block.
+Alternativ /ul a und /ul b. Die Box zeigt Maße und Blockanzahl.
+/ul form 1 4 zeigt einen Kreis mit Radius 4. Formen von 1 bis 5 sind
+Kreis, Kugel, Kuppel, Bogen X und Bogen Z. Radius 1 bis 10.
+Mit /ul form 0 die Vorschau ausblenden.
+/ul spiegel x oder /ul spiegel z setzt die Spiegelachse am Zielblock.
+Die blaue Box markiert das Spiegelziel. /ul spiegel aus beendet die Vorschau.
+/ul mix 2 1 1 zieht aus den ersten drei belegbaren Hotbar-Plätzen im
+Verhältnis 2 zu 1 zu 1. /ul mix zieht erneut. Leere Slots zählen nicht.
+Automatik über F8 und LizardBuild aktivieren. Voreinstellung aus.
+/ul we 1 und /ul we 2 bereiten die WorldEdit-Befehle im Chat vor.
+Zum Absenden selbst bestätigen. Auf dem Server ist WorldEdit nötig.
+/ul reset entfernt Auswahl, Marker, Vorschau und laufende Aktionen.
+
+LizardKeys • zusätzlich verfügbarer Kurzmodus aus 0.3
+/ul makro 1 slot 2; warte 10; info Bereit
+Mit J oder /ul start 1 ausführen. /ul stop bricht die Folge ab.
+Die Plätze 2 bis 5 kannst du im Menü Steuerung belegen.
+Bis zu 24 Schritte und 512 Bytes. Trennung mit einem Semikolon.
+slot 1 bis 9, warte 1 bis 600 Ticks, info Text, chat Text, marker,
+vision, auswahl, kamera, hud und form. Chat öffnet einen Entwurf.
+Keine Passwörter oder andere private Daten in Makros speichern.
+
+LizardTools
+M setzt einen Marker. /ul hud schaltet das Zusatz-HUD um.
+/ul benchmark misst 15 aktive Sekunden. Erneuter Aufruf bricht ab.
+/ul profil 1 bis 5 setzt FPS, PvP, Balanced, Qualität oder Ultra,
+ohne die Welt zu wechseln. Die optionale FPS-Automatik reagiert auf
+fünf langsame oder zehn schnelle Messintervalle. Voreinstellung aus.
+
+LizardVision
+F7 oder /ul vision schaltet Bauansicht mit Messgerät und Nebel ein.
+Wetter und Unterwassersicht lassen sich separat konfigurieren.
+/ul foto fordert ein Bild ohne HUD und Hände an und stellt die Ansicht
+anschließend wieder her.
+
+LizardAnimations
+0 Vanilla, 1 Classic, 2 PvP, 3 Modern, 4 Cinematic.
+Handgröße und Bewegungen unter Optionen → Mods anpassen.
+
+LizardAtmosphere und LizardFoliage
+F8 → LizardFoliage → Optionen öffnet „Natur“. Die Pfeile unten wechseln die Seite.
+Rechts unter „Windstärke“ hat jede Pflanzenart einen eigenen Regler.
+Klicke oder ziehe auf der Leiste. Beim Loslassen wird der Wert gespeichert.
+0 % bedeutet Stillstand, 100 % die ursprüngliche Bewegung, 200 % den
+doppelten Ausschlag bei gleichem Tempo. Die Schritte betragen 5 Prozentpunkte.
+Gras startet bei 85 %, Farne bei 70 %, Blumen bei 55 % und Baumblätter bei 65 %.
+Unter „Wetter“ stellst du den Zuschlag für Regen und Gewitter getrennt
+von +0 % bis +100 % in Schritten von 5 Prozentpunkten ein. Standardmäßig
+gelten +30 % bei vollem Regen und +65 % bei vollem Gewitter. Die Werte
+werden nicht addiert. Beim Wetterwechsel geht ein Zuschlag in den anderen über.
+„Dynamischer Wind“ ist standardmäßig an. Ausschalten behält die Werte bei.
+„Zurücksetzen“ stellt alle sechs Standardwerte wieder her und lässt die Schalter unverändert.
+Bei klarem Wetter oder ausgeschalteter Automatik gelten die vier Reglerwerte.
+Ein Wert von 0 % und ausgeschaltete Effekte bleiben auch im Sturm unbewegt.
+„Baumblätter im Wind“ bewegt die Baumkronen sanft und ist standardmäßig an.
+Blattfärbung, fallendes Laub und Windgeräusche bleiben unabhängig davon.
+Gras, Farne und Blumen bewegen sich getrennt im Wind. Die Bewegung gilt für
+kurzes und hohes Gras, beide Farngrößen, Mohn und Löwenzahn im Horizon-Terrain.
+Es werden keine zusätzlichen Grashalme erzeugt. Eigene Shader können die
+Bewegung ersetzen. Die Weltblöcke bleiben unverändert.
+Blatt- und Grasfärbung sind getrennt schaltbar. Pflanzenfarbe bestimmt den
+Farbton für beide. 0 Standard, 1 Sommer, 2 Herbst, 3 Winter.
+Fallendes Laub berücksichtigt Tageszeit und Licht unter dem Baum.
+Glühwürmchen erscheinen nachts. Vogelstimmen am Tag und Windgeräusche
+sind einzeln zuschaltbar und standardmäßig aus.
