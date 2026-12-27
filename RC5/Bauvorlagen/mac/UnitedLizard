@@ -1,0 +1,46 @@
+#!/bin/sh
+set -eu
+umask 077
+cd "$(dirname "$0")/../Resources"
+res="$PWD"
+case "$(/usr/bin/uname -m)" in
+ arm64) arch=arm64 ;;
+ x86_64) arch=x64 ;;
+ *) exit 1 ;;
+esac
+root="$HOME/Library/Application Support/UnitedLizard"
+mkdir -p "$root"
+exec >>"$root/start.log" 2>&1
+date
+tag=nightly-2026-12-25-0342a42
+kit="$root/runtime-1.1-RC5-$arch"
+game="$root/engine/versions/$tag"
+mkdir -p "$root/engine/versions"
+tmp=$(mktemp -d "$root/.prepare.XXXXXXXX")
+cleanup(){
+ status=$?
+ rm -rf "$tmp"
+ if [ "$status" != 0 ];then
+  /usr/bin/osascript -e 'display alert "UnitedLizard" message "Start fehlgeschlagen. Protokoll unter ~/Library/Application Support/UnitedLizard/start.log"'
+ fi
+}
+trap cleanup EXIT
+if [ ! -x "$kit/java/Contents/Home/bin/java" ] || [ ! -x "$kit/Horizon.app/Contents/MacOS/horizon-launcher" ];then
+ mkdir -p "$tmp/kit/java"
+ /usr/bin/tar -xzf "$res/java-$arch.tgz" --strip-components 1 -C "$tmp/kit/java"
+ /usr/bin/ditto -x -k "$res/horizon-launcher-macos-$arch.zip" "$tmp/kit"
+ test -x "$tmp/kit/java/Contents/Home/bin/java"
+ test -x "$tmp/kit/Horizon.app/Contents/MacOS/horizon-launcher"
+ if [ -e "$kit" ];then mv "$kit" "$tmp/previous-kit";fi
+ mv "$tmp/kit" "$kit"
+fi
+if [ ! -f "$game/.installed" ] || [ ! -f "$game/.ul-$arch" ] || [ ! -x "$game/horizon-client" ];then
+ /usr/bin/ditto -x -k "$res/horizon-macos-$arch.zip" "$tmp"
+ version="$tmp/horizon-macos-$arch"
+ chmod u+x "$version"/horizon-client "$version"/horizon-prepare "$version"/horizon-ctl "$version"/horizon-server
+ touch "$version/.installed" "$version/.ul-$arch"
+ if [ -e "$game" ];then mv "$game" "$tmp/previous-game";fi
+ mv "$version" "$game"
+fi
+cd "$root"
+"$kit/java/Contents/Home/bin/java" "-Dul.home=$root" "-Dul.macArch=$arch" "-Dul.cli=$kit/Horizon.app/Contents/MacOS/horizon-launcher" "-Xdock:name=UnitedLizard Launcher" "-Xdock:icon=$res/logo.png" -jar "$res/Launcher.jar"

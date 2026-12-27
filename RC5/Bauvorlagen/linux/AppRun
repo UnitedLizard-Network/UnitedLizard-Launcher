@@ -1,0 +1,50 @@
+#!/bin/sh
+set -eu
+umask 077
+cd "$(dirname "$(readlink -f "$0")")"
+image=${APPIMAGE:-}
+unset APPIMAGE APPDIR ARGV0 OWD APPIMAGE_EXTRACT_AND_RUN
+export HORIZON_LAUNCHER_NO_SELF_UPDATE=1
+if [ "${1:-}" = --version ]; then echo "UnitedLizard Night 1.1 RC5"; ./runtime/bin/java -version; ./horizon/horizon-launcher --version; exit; fi
+data="$HOME/.local/share/unitedlizard-horizon"
+base="$data/engine/versions"
+tag=nightly-2026-12-25-0342a42
+target="$base/$tag"
+src="$PWD/versions/$tag"
+fail(){
+ msg="UnitedLizard konnte den Spielclient nicht vorbereiten. Bitte Speicherplatz und Schreibrechte prüfen. $data/start.log"
+ echo "$msg" >&2
+ if command -v kdialog >/dev/null;then kdialog --error "$msg" || :
+ elif command -v zenity >/dev/null;then zenity --error --text="$msg" || :;fi
+ exit 1
+}
+mkdir -p "$base" || fail
+prepare() (
+ set -e
+ if command -v flock >/dev/null; then flock -w 120 9; fi
+ if [ -f "$target/.installed" ] && [ -x "$target/horizon-client" ] && [ -x "$target/horizon-prepare" ] && cmp -s "$src/horizon-client" "$target/horizon-client"; then exit 0; fi
+ tmp=$(mktemp -d "$base/.ul-XXXXXXXX")
+ trap 'rm -rf "$tmp"' EXIT
+ cp -a "$src/." "$tmp/"
+ chmod -R u+rwX "$tmp"
+ if [ -d "$target" ];then
+   rm -f "$target/.installed"
+   mv "$tmp/.installed" "$tmp/.ul-ready"
+   cp -a --remove-destination "$tmp/." "$target/"
+   mv "$target/.ul-ready" "$target/.installed"
+ else
+   mv -T "$tmp" "$target"
+ fi
+)
+set +e
+prepare 9>"$base/.ul-client.lock" >>"$data/start.log" 2>&1
+status=$?
+set -e
+[ "$status" = 0 ] || fail
+sh ./menu.sh "$image" >>"$data/start.log" 2>&1 || {
+ msg="Die AppImage-Kopie oder der Menüeintrag konnte nicht angelegt werden. Bitte die Download-Datei behalten. Protokoll: $data/start.log"
+ echo "$msg" >&2
+ if command -v kdialog >/dev/null;then kdialog --error "$msg" || :
+ elif command -v zenity >/dev/null;then zenity --error --text="$msg" || :;fi
+}
+exec ./unitedlizard "$@"

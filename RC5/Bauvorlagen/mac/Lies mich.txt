@@ -1,0 +1,10 @@
+UnitedLizard Night 1.1 RC5 – macOS-Testversion
+
+Ziehe UnitedLizard Launcher.app in Programme und starte diese Kopie. Java und Horizon für Apple Silicon und Intel liegen bei. Die Ersteinrichtung benötigt Platz für das Entpacken, Internet und ein Microsoft-Konto mit Minecraft Java Edition.
+Für den direkten Beitritt im Launcher „UnitedLizard.net“ wählen. Diese Ausgabe nutzt den originalen Horizon-Client mit dem UnitedLizard-Modul. Die native Bootanimation und der Direktbeitritt über „Jetzt Spielen“ im Spiel hängen von Client-Anpassungen ab, die für macOS fehlen.
+
+Die neuen Pixel-Cosmetics und die Textauswahl sind enthalten. Kopieren, Ausschneiden und Einfügen teilen sich eine spielinterne Zwischenablage. Native Windbewegungen sind im Mac-Client nicht verfügbar.
+
+Diese Testversion wurde unter Linux paketiert und ist weder mit einer Apple Developer ID signiert noch notarisiert. macOS kann die Ausführung verweigern. Der Start auf echter Mac-Hardware ist noch ungeprüft.
+
+Daten und Protokoll liegen unter ~/Library/Application Support/UnitedLizard.
