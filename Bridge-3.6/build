@@ -1,0 +1,8 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+: "${PAPER_CP:?Classpath mit Paper-API und Adventure angeben}"
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+javac -proc:none -encoding UTF-8 -cp "$PAPER_CP" -d "$dir" *.java
+jar --create --file UnitedLizardBridge-3.6.0-Paper-26.4.jar plugin.yml -C "$dir" de

@@ -1,0 +1,39 @@
+name: UnitedLizardBridge
+version: 3.6.0
+main: de.unitedlizard.BridgePlugin
+api-version: '26.4'
+softdepend: [PlaceholderAPI, PlotSquared, LuckPerms]
+permissions:
+  unitedlizard.use:
+    default: true
+    description: Zugriff auf die Bridge
+  unitedlizard.staff:
+    default: op
+    description: Aufgaben, Events und Meldungen verwalten
+  unitedlizard.projectteleport:
+    default: op
+    description: Teleport zum zugewiesenen Projektpunkt
+  unitedlizard.builder:
+    default: op
+    description: Builder-Abzeichen an andere Clients senden
+
+  unitedlizard.mail:
+    default: true
+    description: Freundespost senden und lesen
+  unitedlizard.combat:
+    default: true
+    description: Eigene Treffer an Client melden
+
+  unitedlizard.bypass:
+    default: false
+    description: Weltregeln für den offiziellen Client umgehen
+  unitedlizard.badge.7:
+    default: false
+    description: Supporter-Titel
+  unitedlizard.badge.8:
+    default: false
+    description: Beta-Titel
+
+  unitedlizard.switch:
+    default: true
+    description: Freigegebene Proxy-Ziele benutzen
