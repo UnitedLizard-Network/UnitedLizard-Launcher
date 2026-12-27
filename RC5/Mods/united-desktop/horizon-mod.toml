@@ -1,0 +1,12 @@
+id = "unitedlizard"
+name = "UnitedLizard"
+version = "1.1.0-rc.5"
+description = "LizardTools, Wheel, Build, Keys, Vision, Animations, Atmosphere und Foliage"
+authors = ["UnitedLizard"]
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "d016e235c9fe1032aca858ed6c74e08d123426cdeb196ecd32a5cebe99ba02cb04eacc8ce7ccba07889e9dc7521c951c3b784c45cb55e5eab5c70dbf1f487d08"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
