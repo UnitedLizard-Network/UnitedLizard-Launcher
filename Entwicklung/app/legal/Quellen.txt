@@ -1,0 +1,14 @@
+Komponenten und Quellcode
+
+Horizon · LGPL-3.0-or-later, ältere Teile MIT
+https://github.com/horizon-rust/horizon/commit/0342a42bd8279d6d5ba4b06ef6f3271b797f5667
+https://github.com/horizon-rust/horizon/tree/launcher%400.2.131
+Der RC5-Client für Linux und Windows wurde am 26.12.2026 für UnitedLizard angepasst. Änderungen betreffen unter anderem Fenster, Startanimation, Serverbeitritt, Eingabe und Wind. Auf macOS ist der ursprüngliche Client enthalten.
+
+Eclipse Temurin 25.0.5.1+2 · GPLv2 mit Classpath-Ausnahme gemäß den jeweiligen Dateihinweisen. Die vollständigen Modulhinweise stehen auch unter legal in der jeweiligen Java-Laufzeit.
+https://github.com/adoptium/temurin25-binaries/releases/tag/jdk-25.0.5.1%2B2
+https://github.com/adoptium/jdk25u
+https://github.com/adoptium/temurin-build
+
+Das Quellpaket UnitedLizard-RC5-Quellcode.zip enthält die zugeordneten Horizon- und Temurin-Quellen, Build-Dateien und Prüfsummen. Die Anleitung steht in README.md.
+OFFEN – Öffentliche Downloadadresse für das geprüfte Archiv vor Freigabe ergänzen.

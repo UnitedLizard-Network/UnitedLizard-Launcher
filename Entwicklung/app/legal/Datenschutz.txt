@@ -1,0 +1,13 @@
+Datenschutz · Technische Übersicht für die Testfassung
+
+Der Launcher speichert Profil und Schalter lokal. Horizon führt die Kontoanmeldung über Microsoft und Xbox aus und verwaltet Anmeldedaten. Die eigene Freigabe für UnitedLizard steht aus. Gib niemals Passwörter oder Anmeldecodes an den Support weiter.
+
+Beim Spielen prüft Horizon Konto und Spielberechtigung. Fehlende Spieldaten können von Mojang geladen werden. Die optionalen Grafikpakete werden von Modrinth bezogen. Bei fehlender lokaler Skin-Vorschau kann der Launcher die Skin-Textur von textures.minecraft.net laden, wenn du dies erlaubst. Dabei wird eine Texturkennung übertragen. Netzwerkdienste sehen mindestens die IP-Adresse und die angefragte Ressource. Den Serverstatus fragt der Launcher nur auf Klick ab. Bei konfigurierten Updates wird der gewählte Kanal abgefragt.
+
+Die Vorschau liegt im jeweiligen Profil unter horizon-mod-data/unitedlizard/profile36.bin. Bei deaktivierter Skin-Vorschau wird diese Datei vor dem nächsten Spielstart des jeweiligen Profils entfernt. Ältere Sicherungen und der Horizon-Cache bleiben bestehen. Die Schalter betreffen nur die Zusatzfunktionen des Launchers. Das Spiel hat eigene Netzwerkfunktionen.
+
+Bei einem Serverbeitritt erhält der Server unter anderem IP-Adresse, Spielername und UUID. Die Mod meldet auf externen Servern ihren Kanal an. Antwortet eine kompatible Bridge, kann sie die aktive Outfit-Kennung erhalten und zusammen mit UUID und Entity-ID an andere Spieler weiterleiten. Eine Anmeldung für den Kanal weist keinen vertrauenswürdigen Betreiber nach. Freunde, Nachrichten und Gruppen werden über den verbundenen Server verarbeitet. Teile keine vertraulichen Angaben. Prüfe vor dem Beitritt die Datenschutzinformationen des Servers.
+
+Lokal verbleiben unter anderem Einstellungen, Makros, Profile, die Diagnose mit Laufzeiten und Fehlercodes sowie bis zu sieben Sicherungsstände je Profil. Für die Launcher-Diagnose gibt es eine vorherige Logdatei. Protokolle können Systeminformationen und Dateipfade enthalten. Prüfe Dateien vor einer Weitergabe. Die Deinstallation löscht Spieldaten nicht automatisch. Über „Datenordner“ kannst du lokale Dateien einsehen. Sichere Welten separat vor dem Löschen. Abmelden ist im Kontobereich möglich.
+
+OFFEN – Verantwortlicher, Rechtsgrundlagen pro Zweck, konkrete Dienstleister und Empfänger, Speicherfristen, mögliche Drittlandübermittlungen, Angaben zu Pflichtdaten und Datenschutzkontakt sind vor Veröffentlichung zu klären. Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch, Übertragbarkeit und ggf. Widerruf sind beim Verantwortlichen geltend zu machen. Eine Beschwerde bei einer Datenschutzaufsicht ist möglich.

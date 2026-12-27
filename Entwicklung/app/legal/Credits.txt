@@ -1,0 +1,18 @@
+Credits:
+Vanilla Tweaks: https://vanillatweaks.net/
+
+UnitedLizard Night basiert auf Horizon · https://playhorizon.dev/
+Horizon-Mods unter MIT · Zoom, Keystrokes, Coordinates HUD, FPS Overlay
+FlatLaf 3.6.1 · Copyright (C) 2019–2025 FormDev Software GmbH · Apache 2.0
+Gson 2.15.0 · Google und Mitwirkende · Apache 2.0
+Lucide und Feather · ISC und MIT gemäß Lizenztext
+Eclipse Temurin · Eclipse Adoptium und OpenJDK
+
+Optionale Grafikpakete
+Fresh Animations · FreshLX
+https://modrinth.com/resourcepack/fresh-animations
+Complementary Reimagined · EminGTR / Complementary Development
+https://www.complementary.dev/
+https://modrinth.com/shader/complementary-reimagined
+
+UnitedLizard ist für die Einbindung der Grafikpakete verantwortlich. Die Originalarchive werden separat von Modrinth geladen. Es gelten die jeweiligen Nutzungsbedingungen auf den Projektseiten. Die Shader-Anpassung liegt in einer separaten Optionsdatei.
