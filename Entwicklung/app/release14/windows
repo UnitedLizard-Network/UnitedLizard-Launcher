@@ -1,0 +1,12 @@
+set -eu
+python3 app/audit.py --release
+cd app
+out=UnitedLizard-Horizon-1.1-RC5-Setup-Windows-x64.exe
+sed "s@^OutFile .*@OutFile \"../$out\"@" setup.nsi > AutoSetup.nsi
+trap 'rm -f AutoSetup.nsi' EXIT
+NSISDIR="$PWD/nsroot/usr/share/nsis" nsroot/usr/bin/makensis AutoSetup.nsi
+seven=seven/usr/lib/7zip/7z
+"$seven" t "../$out"
+"$seven" e -so "../$out" Launcher.jar | cmp - Launcher.jar
+"$seven" e -so -r "../$out" horizon-client.exe | cmp - win/versions/*/horizon-client.exe
+echo WindowsOK

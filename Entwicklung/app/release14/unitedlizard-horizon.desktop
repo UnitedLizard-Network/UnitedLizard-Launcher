@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=UnitedLizard Launcher
+Comment=UnitedLizard Night 1.1 RC5
+Exec=unitedlizard
+Icon=unitedlizard-horizon
+Terminal=false
+Categories=Game;
+StartupWMClass=Launcher
+X-AppImage-Version=1.1-RC5

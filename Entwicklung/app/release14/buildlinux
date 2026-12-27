@@ -1,0 +1,6 @@
+set -eu
+python3 app/audit.py --release
+out="$PWD/UnitedLizard-Horizon-1.1-RC5-Auto-x86_64.AppImage"
+cd /tmp/ulapp
+ARCH=x86_64 ./tool --appimage-extract-and-run --runtime-file "$PWD/runtime" --no-appstream --mksquashfs-opt=-processors --mksquashfs-opt=4 "$PWD/AppDir" "$out" >menulog 2>&1 || { tail -18 menulog;exit 1; }
+tail -5 menulog

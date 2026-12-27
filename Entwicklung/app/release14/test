@@ -1,0 +1,56 @@
+set -eu
+source native6/env
+export DISPLAY=127.0.0.1:99 XAUTHORITY="$sandbox/auth" XDG_SESSION_TYPE=wayland
+touch "$XAUTHORITY"; xauth add "$DISPLAY" . "$(mcookie)"
+LD_LIBRARY_PATH=$PWD/native6/xserver/usr/lib/x86_64-linux-gnu native6/xserver/usr/bin/Xvfb :99 -nolisten local -nolisten unix -listen tcp -auth "$XAUTHORITY" -screen 0 1440x900x24 >xlog61 2>&1 &
+xp=$!
+trap 'kill "$xp" 2>/dev/null || :; rm -rf "$sandbox"' EXIT
+sleep 1
+export HOME="$sandbox/Test Konto"
+export XDG_DATA_HOME="$HOME/.local/share"
+data="$XDG_DATA_HOME/unitedlizard-horizon"
+log="$data/start.log"
+mkdir -p "$data"
+export XDG_DATA_HOME="$HOME/Menü Daten"
+img="$PWD/UnitedLizard-Horizon-1.1-RC5-Auto-x86_64.AppImage"
+entry="$XDG_DATA_HOME/applications/unitedlizard-horizon.desktop"
+icon="$XDG_DATA_HOME/unitedlizard-horizon/appimage/unitedlizard.png"
+cp "$img" "$HOME/United Lizard.AppImage"
+for run in 1 2;do
+ if [ "$run" = 1 ];then
+  "$HOME/United Lizard.AppImage" --appimage-extract-and-run >"$sandbox/out" 2>&1 &
+  pid=$!
+ else
+  cmp "$img" "$HOME/Applications/UnitedLizard-1.1-RC5.AppImage"
+  rm "$HOME/United Lizard.AppImage"
+  grep -F "$HOME/Applications/UnitedLizard-1.1-RC5.AppImage" "$entry"
+  gio launch "$entry"
+ fi
+ for i in $(seq 1 70);do
+  if xwininfo -root -tree|grep 'UnitedLizard Launcher';then break;fi
+  sleep 0.5
+ done
+ test "$(xwininfo -root -tree|grep -c 'UnitedLizard Launcher')" -eq 1
+ sleep 1
+id=$(xwininfo -root -tree|awk '/UnitedLizard Launcher/{print $1}')
+python3 - "$id" <<'PY'
+import ctypes as c,sys
+x=c.CDLL('libX11.so.6')
+x.XOpenDisplay.restype=c.c_void_p
+d=c.c_void_p(x.XOpenDisplay(None))
+w=int(sys.argv[1],16)
+evt=(c.c_long*24)()
+evt[0]=33;evt[3]=d.value;evt[4]=w;evt[5]=x.XInternAtom(d,b"WM_PROTOCOLS",0);evt[6]=32;evt[7]=x.XInternAtom(d,b"WM_DELETE_WINDOW",0)
+assert x.XSendEvent(d,w,0,0,c.byref(evt));x.XSync(d,0)
+PY
+
+ if [ "$run" = 1 ];then wait "$pid";else sleep 3;fi
+ tail -6 "$log"
+ cat "$entry"
+ desktop-file-validate "$entry"
+ cmp app/logo.png "$icon"
+ test "$(find "$XDG_DATA_HOME/applications" -name '*.desktop'|wc -l)" = 1
+ test "$(grep -c 'im Anwendungsmenü registriert' "$log")" = 1
+done
+test "$(find "$HOME/Applications" -name '*.AppImage' |wc -l)" = 1
+echo 'Menüstart nach Löschen des Downloads OK' 

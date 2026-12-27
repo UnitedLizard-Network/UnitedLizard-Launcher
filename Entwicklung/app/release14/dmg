@@ -1,0 +1,13 @@
+set -eu
+python3 app/audit.py --release
+out="$PWD/UnitedLizard-Horizon-1.1-RC5-macOS-Universal.dmg"
+cd /tmp/ulmac
+truncate -s 0 pack.hfs
+truncate -s 430M pack.hfs
+./mkfs -v UnitedLizard pack.hfs
+./hfs pack.hfs addall volume
+./hfs pack.hfs chmod 755 '/UnitedLizard Launcher.app/Contents/MacOS/UnitedLizard'
+./hfs pack.hfs symlink /Applications /Applications
+./hfs pack.hfs ls
+./hfs pack.hfs ls '/UnitedLizard Launcher.app/Contents/MacOS'
+./dmg build pack.hfs "$out" >dmglog
